@@ -1,0 +1,762 @@
+/*
+ * The look borrows from Kenya Hara's work for Muji and from Japanese school stationery: unbleached paper,
+ * sumi ink, a lot of empty space, and one colour, the vermilion of a seal. Answers are marked the way a
+ * teacher marks them in red pen (× for wrong, △ for almost) and a solved exercise gets a 済 ("done") seal.
+ * The progress in the header is a stamp card, one square per exercise.
+ */
+
+:root {
+  --paper: #f3f0e8;
+  --sheet: #faf8f3;
+  --ink: #1e1d1b;
+  --ink-2: #47453f;
+  --muted: #7d796f;
+  --rule: #d6d0c3;
+  --rule-soft: #e5e0d5;
+  --seal: #c3392a;
+  --seal-paper: var(--paper);
+  --seal-wash: color-mix(in srgb, var(--seal) 9%, transparent);
+  --tok-keyword: #1e1d1b;
+  --tok-function: #2b5486;
+  --tok-string: #56763a;
+  --tok-number: #2b5486;
+  --tok-comment: #8d887d;
+  --tok-ident: #47453f;
+  --sans: "Zen Kaku Gothic New", "Hiragino Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161513;
+    --sheet: #1c1b18;
+    --ink: #ebe7dc;
+    --ink-2: #c9c4b8;
+    --muted: #958f83;
+    --rule: #3a3833;
+    --rule-soft: #2b2a26;
+    --seal: #e0553f;
+    --tok-keyword: #f1ede3;
+    --tok-function: #93b6e2;
+    --tok-string: #a8c78a;
+    --tok-number: #93b6e2;
+    --tok-comment: #7c776c;
+    --tok-ident: #c9c4b8;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.7 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: var(--seal);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 0 0.3em;
+  border-bottom: 1px solid var(--rule);
+}
+
+h1 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  margin: 0.3rem 0 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+h2 {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 1.8rem 0 0.5rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.84rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 3px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.1rem 2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.top-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  white-space: nowrap;
+}
+
+.progress {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the stamp card: two rows of squares, a red dot pressed into each solved one */
+.stamp-card {
+  display: grid;
+  grid-template-columns: repeat(14, 9px);
+  gap: 3px;
+}
+
+.stamp-card .cell {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--rule);
+}
+
+.stamp-card .cell.done {
+  border-color: color-mix(in srgb, var(--seal) 45%, var(--rule));
+  background: radial-gradient(circle, var(--seal) 2.6px, transparent 3.2px);
+}
+
+.mode {
+  font-size: 0.88rem;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.mode:hover,
+.mode.active {
+  border-bottom-color: var(--seal);
+}
+
+.mode.active {
+  color: var(--seal);
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 270px;
+  max-width: 1500px;
+  margin: 0 auto;
+  min-height: calc(100vh - 68px);
+}
+
+main {
+  padding: 2.2rem 3rem 4rem;
+  min-width: 0;
+}
+
+.exercises,
+.schema {
+  padding: 0.6rem 1.4rem 3rem;
+}
+
+.exercises {
+  border-right: 1px solid var(--rule);
+}
+
+.schema {
+  border-left: 1px solid var(--rule);
+}
+
+/* ---------------------------------------------------------------- exercise list */
+
+.nav-select {
+  display: none;
+}
+
+.nav-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.28rem 0.4rem 0.28rem 0.7rem;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.nav-item:hover {
+  color: var(--ink);
+}
+
+/* the current exercise is marked with a short red thread, like a bookmark ribbon */
+.nav-item.active {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  bottom: 0.45rem;
+  width: 2px;
+  background: var(--seal);
+}
+
+.nav-num {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 1.2rem;
+  text-align: right;
+  font-weight: 400;
+}
+
+.nav-done {
+  margin-left: auto;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  align-self: center;
+}
+
+/* ---------------------------------------------------------------- exercise */
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.task {
+  font-size: 1.06rem;
+  max-width: 64ch;
+  margin: 0 0 0.6rem;
+}
+
+.solved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--seal);
+  letter-spacing: 0.04em;
+}
+
+.mini-seal {
+  width: 20px;
+  height: 20px;
+}
+
+/* the editor is a page from a ruled notebook: dotted lines under every line of SQL */
+.editor {
+  position: relative;
+  margin-top: 1.2rem;
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
+  background: var(--sheet);
+}
+
+.editor:focus-within {
+  border-color: var(--ink);
+}
+
+.editor-highlight,
+.editor-input {
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 24px;
+  padding: 16px 20px;
+  margin: 0;
+  white-space: pre;
+  tab-size: 2;
+  overflow: auto;
+  border: 0;
+  letter-spacing: 0;
+}
+
+.editor-highlight code {
+  /* the overlay must match the textarea character for character, so no inline-code styling here */
+  border: 0;
+  padding: 0;
+  font: inherit;
+}
+
+.editor-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+  overflow: hidden;
+  background-image: radial-gradient(circle, var(--rule) 0.9px, transparent 1.3px);
+  background-size: 6px 24px;
+  background-position: 0 4px;
+  background-attachment: local;
+}
+
+.editor-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 216px;
+  resize: vertical;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--seal);
+  outline: none;
+}
+
+.editor-input::selection {
+  background: color-mix(in srgb, var(--seal) 22%, transparent);
+  color: transparent;
+}
+
+.tok-keyword {
+  color: var(--tok-keyword);
+  font-weight: 500;
+}
+.tok-function {
+  color: var(--tok-function);
+}
+.tok-string {
+  color: var(--tok-string);
+}
+.tok-number {
+  color: var(--tok-number);
+}
+.tok-comment {
+  color: var(--tok-comment);
+  font-style: italic;
+}
+.tok-ident {
+  color: var(--tok-ident);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0 1.2rem;
+}
+
+.keys {
+  margin-left: auto;
+}
+
+.button {
+  font: inherit;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 0;
+  padding: 0.5rem 1.05rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+.button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.button.primary:hover {
+  background: var(--ink-2);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.hint {
+  position: relative;
+  max-width: 70ch;
+  margin: 0 0 1rem;
+  padding: 0.9rem 1.1rem 0.9rem 4.4rem;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+.hint::before {
+  content: "Hint";
+  position: absolute;
+  left: 1.1rem;
+  top: 0.95rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--seal);
+}
+
+.solution {
+  border: 1px dashed var(--rule);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.solution-code {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  margin: 0 0 0.8rem;
+  white-space: pre-wrap;
+}
+
+/* ---------------------------------------------------------------- verdict and results */
+
+/* marked like homework: red pen for the mark, the explanation written next to it */
+.verdict {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding: 0.6rem 0 0.9rem;
+  margin: 0.2rem 0 0.9rem;
+  max-width: 80ch;
+  border-bottom: 1px solid var(--rule);
+}
+
+.verdict strong {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.verdict-icon {
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--seal);
+  transform: translateY(0.12em);
+  width: 1.6rem;
+  text-align: center;
+}
+
+.verdict.wrong strong,
+.verdict.error strong,
+.verdict.close strong {
+  color: var(--seal);
+}
+
+.verdict.ok {
+  align-items: center;
+  padding-top: 0.3rem;
+}
+
+.verdict .stamp {
+  width: 84px;
+  height: 84px;
+  margin: -6px 0.4rem -10px -4px;
+  flex: none;
+  animation: press 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+@keyframes press {
+  from {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict .stamp {
+    animation: none;
+  }
+}
+
+.next {
+  margin-bottom: 1rem;
+}
+
+.meta {
+  margin: 0.9rem 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-family: var(--mono);
+}
+
+.result-scroll {
+  max-height: 430px;
+  overflow: auto;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+.result {
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  width: max-content;
+  min-width: 100%;
+}
+
+.result th,
+.result td {
+  padding: 0.38rem 1rem;
+  border-bottom: 1px solid var(--rule-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.result th {
+  position: sticky;
+  top: 0;
+  background: var(--sheet);
+  font-weight: 500;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  border-bottom-color: var(--rule);
+}
+
+.result .num {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.result .null {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+
+.peek {
+  margin-top: 2rem;
+}
+
+.peek summary {
+  cursor: pointer;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+}
+
+/* ---------------------------------------------------------------- schema */
+
+.schema > .muted.small {
+  margin: 0.4rem 0 1.2rem;
+  line-height: 1.65;
+}
+
+.table {
+  border-top: 1px solid var(--rule);
+  padding: 0.4rem 0;
+}
+
+.table:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.table summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+}
+
+.table summary::-webkit-details-marker {
+  display: none;
+}
+
+.table summary .muted {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table ul {
+  list-style: none;
+  margin: 0.25rem 0 0.4rem;
+  padding: 0 0 0 0.9rem;
+}
+
+.table li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  line-height: 1.55;
+}
+
+.insert {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  background: none;
+  border: 0;
+  padding: 0.05rem 0;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.table summary .insert {
+  font-weight: 500;
+}
+
+.insert:hover {
+  color: var(--seal);
+}
+
+.type {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- narrow screens */
+
+@media (max-width: 1150px) {
+  .layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .schema {
+    grid-column: 2;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding: 1rem 3rem 3rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .top {
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    padding: 0.9rem 1rem;
+  }
+  .tagline {
+    order: 3;
+    width: 100%;
+    font-size: 0.82rem;
+  }
+  .top-right {
+    gap: 0.9rem;
+  }
+  .stamp-card {
+    grid-template-columns: repeat(14, 7px);
+    gap: 2px;
+  }
+  .stamp-card .cell {
+    width: 7px;
+    height: 7px;
+  }
+  .stamp-card .cell.done {
+    background: radial-gradient(circle, var(--seal) 2px, transparent 2.6px);
+  }
+  .layout {
+    display: block;
+  }
+  .exercises {
+    border-right: 0;
+    padding: 0.9rem 1rem 0;
+  }
+  .nav-list {
+    display: none;
+  }
+  .nav-select {
+    display: block;
+    width: 100%;
+    font: inherit;
+    padding: 0.5rem;
+    border-radius: 0;
+    border: 1px solid var(--rule);
+    background: var(--sheet);
+    color: var(--ink);
+  }
+  main {
+    padding: 1.2rem 1rem 2.5rem;
+  }
+  h1 {
+    font-size: 1.55rem;
+  }
+  .keys {
+    display: none;
+  }
+  .verdict .stamp {
+    width: 66px;
+    height: 66px;
+  }
+  .schema {
+    padding: 0.8rem 1rem 2.5rem;
+  }
+}
